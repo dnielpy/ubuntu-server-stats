@@ -5,8 +5,9 @@ from typing import Any
 from ubuntu_server_stats.server_stats import ServerStats
 
 INDENT = "  "
+LIST_BULLET = "- "
 UNAVAILABLE = "n/a"
-UNIT_SUFFIXES = {"_percent": "%", "_mhz": " MHz"}
+UNIT_SUFFIXES = {"_percent": "%", "_mhz": " MHz", "_celsius": " °C"}
 ACRONYMS = {"cpu": "CPU"}
 
 
@@ -18,11 +19,26 @@ def _render_fields(section: Any, depth: int) -> Iterator[str]:
     indent = INDENT * depth
     for field in fields(section):
         value = getattr(section, field.name)
+        label = _label(field.name)
         if is_dataclass(value):
-            yield f"{indent}{_label(field.name)}"
+            yield f"{indent}{label}"
             yield from _render_fields(value, depth + 1)
+        elif _is_sequence_of_dataclasses(value):
+            yield f"{indent}{label}"
+            for item in value:
+                yield from _render_list_item(item, depth + 1)
         else:
-            yield f"{indent}{_label(field.name)}: {_format_value(field.name, value)}"
+            yield f"{indent}{label}: {_format_value(field.name, value)}"
+
+
+def _render_list_item(item: Any, depth: int) -> Iterator[str]:
+    lines = _render_fields(item, depth + 1)
+    yield INDENT * depth + LIST_BULLET + next(lines).lstrip()
+    yield from lines
+
+
+def _is_sequence_of_dataclasses(value: Any) -> bool:
+    return isinstance(value, tuple | list) and bool(value) and all(map(is_dataclass, value))
 
 
 def _label(field_name: str) -> str:
@@ -40,6 +56,8 @@ def _strip_unit_suffix(field_name: str) -> str:
 
 def _format_value(field_name: str, value: Any) -> str:
     if isinstance(value, tuple | list):
+        if not value:
+            return UNAVAILABLE
         return ", ".join(_format_scalar(field_name, item) for item in value)
     return _format_scalar(field_name, value)
 

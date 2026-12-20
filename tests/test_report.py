@@ -1,5 +1,7 @@
+from dataclasses import replace
+
 from ubuntu_server_stats import CpuInfo, CpuStats, CpuUsage, ServerStats, render_report
-from ubuntu_server_stats.cpu import CpuFrequency
+from ubuntu_server_stats.cpu import CpuFrequency, CpuTemperature
 
 STATS = ServerStats(
     cpu=CpuStats(
@@ -11,11 +13,15 @@ STATS = ServerStats(
             frequency=CpuFrequency(current_mhz=1600.0, min_mhz=None, max_mhz=2400.0),
         ),
         usage=CpuUsage(total_percent=42.123, per_core_percent=(40.0, 44.25)),
+        temperatures=(
+            CpuTemperature("Package id 0", 48.0, 80.0, 100.0),
+            CpuTemperature("Core 0", 45.0, None, None),
+        ),
     )
 )
 
 
-def test_renders_nested_sections_with_units_and_unavailable_values() -> None:
+def test_renders_nested_sections_lists_units_and_unavailable_values() -> None:
     assert render_report(STATS) == "\n".join(
         [
             "CPU",
@@ -31,5 +37,20 @@ def test_renders_nested_sections_with_units_and_unavailable_values() -> None:
             "  Usage",
             "    Total: 42.1%",
             "    Per core: 40.0%, 44.2%",
+            "  Temperatures",
+            "    - Label: Package id 0",
+            "      Current: 48.0 °C",
+            "      High: 80.0 °C",
+            "      Critical: 100.0 °C",
+            "    - Label: Core 0",
+            "      Current: 45.0 °C",
+            "      High: n/a",
+            "      Critical: n/a",
         ]
     )
+
+
+def test_renders_empty_list_as_unavailable() -> None:
+    stats = replace(STATS, cpu=replace(STATS.cpu, temperatures=()))
+
+    assert render_report(stats).endswith("  Temperatures: n/a")
