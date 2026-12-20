@@ -1,10 +1,10 @@
 from dataclasses import dataclass
 
 from ubuntu_server_stats.cpu.info import CpuInfo, get_cpu_info
-from ubuntu_server_stats.cpu.processes import ProcessCpuUsage, get_top_cpu_processes
+from ubuntu_server_stats.cpu.processes import ProcessCpuUsage, start_top_cpu_processes
 from ubuntu_server_stats.cpu.temperature import CpuTemperature, get_cpu_temperatures
-from ubuntu_server_stats.cpu.usage import CpuUsage, get_cpu_usage
-from ubuntu_server_stats.cpu.usage.sampler import DEFAULT_INTERVAL_SECONDS
+from ubuntu_server_stats.cpu.usage import CpuUsage, start_cpu_usage
+from ubuntu_server_stats.sampling import DEFAULT_INTERVAL_SECONDS, StartedMeasurement, measure
 
 
 @dataclass(frozen=True, slots=True)
@@ -15,10 +15,20 @@ class CpuStats:
     top_processes: tuple[ProcessCpuUsage, ...]
 
 
-def get_cpu_stats(usage_interval: float = DEFAULT_INTERVAL_SECONDS) -> CpuStats:
-    return CpuStats(
-        info=get_cpu_info(),
-        usage=get_cpu_usage(usage_interval),
-        temperatures=get_cpu_temperatures(),
-        top_processes=get_top_cpu_processes(interval=usage_interval),
-    )
+def start_cpu_stats() -> StartedMeasurement[CpuStats]:
+    usage = start_cpu_usage()
+    top_processes = start_top_cpu_processes()
+
+    def finish() -> CpuStats:
+        return CpuStats(
+            info=get_cpu_info(),
+            usage=usage.finish(),
+            temperatures=get_cpu_temperatures(),
+            top_processes=top_processes.finish(),
+        )
+
+    return StartedMeasurement(finish)
+
+
+def get_cpu_stats(interval: float = DEFAULT_INTERVAL_SECONDS) -> CpuStats:
+    return measure(start_cpu_stats, interval)

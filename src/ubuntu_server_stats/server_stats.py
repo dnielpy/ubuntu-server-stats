@@ -1,8 +1,9 @@
 from dataclasses import dataclass
 
-from ubuntu_server_stats.cpu import CpuStats, get_cpu_stats
-from ubuntu_server_stats.disk import DiskStats, get_disk_stats
+from ubuntu_server_stats.cpu import CpuStats, start_cpu_stats
+from ubuntu_server_stats.disk import DiskStats, start_disk_stats
 from ubuntu_server_stats.memory import MemoryStats, get_memory_stats
+from ubuntu_server_stats.sampling import DEFAULT_INTERVAL_SECONDS, StartedMeasurement, measure
 
 
 @dataclass(frozen=True, slots=True)
@@ -12,5 +13,15 @@ class ServerStats:
     disk: DiskStats
 
 
-def get_server_stats() -> ServerStats:
-    return ServerStats(cpu=get_cpu_stats(), memory=get_memory_stats(), disk=get_disk_stats())
+def start_server_stats() -> StartedMeasurement[ServerStats]:
+    cpu = start_cpu_stats()
+    disk = start_disk_stats()
+
+    def finish() -> ServerStats:
+        return ServerStats(cpu=cpu.finish(), memory=get_memory_stats(), disk=disk.finish())
+
+    return StartedMeasurement(finish)
+
+
+def get_server_stats(interval: float = DEFAULT_INTERVAL_SECONDS) -> ServerStats:
+    return measure(start_server_stats, interval)
