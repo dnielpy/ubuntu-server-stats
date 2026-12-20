@@ -1,10 +1,10 @@
 import time
 from collections.abc import Callable
 
-from ubuntu_server_stats.cpu.calculations import calculate_usage
-from ubuntu_server_stats.cpu.models import CpuUsage
-from ubuntu_server_stats.cpu.psutil_source import PsutilCpuTimesSource
-from ubuntu_server_stats.cpu.source import CpuTimesSource
+from ubuntu_server_stats.cpu.usage.calculations import calculate_usage
+from ubuntu_server_stats.cpu.usage.models import CpuUsage
+from ubuntu_server_stats.cpu.usage.psutil_source import PsutilCpuTimesSource
+from ubuntu_server_stats.cpu.usage.source import CpuTimesSource
 
 DEFAULT_INTERVAL_SECONDS = 0.5
 

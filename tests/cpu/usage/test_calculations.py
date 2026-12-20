@@ -1,6 +1,6 @@
 import pytest
 
-from ubuntu_server_stats.cpu import CpuTimes, CpuTimesSnapshot, calculate_usage
+from ubuntu_server_stats.cpu.usage import CpuTimes, CpuTimesSnapshot, calculate_usage
 
 
 def snapshot(*cores: tuple[float, float]) -> CpuTimesSnapshot:

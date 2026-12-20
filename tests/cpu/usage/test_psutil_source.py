@@ -1,5 +1,5 @@
 from ubuntu_server_stats import get_cpu_usage
-from ubuntu_server_stats.cpu import PsutilCpuTimesSource
+from ubuntu_server_stats.cpu.usage import PsutilCpuTimesSource
 
 
 def test_reads_one_entry_per_core_with_consistent_times() -> None:

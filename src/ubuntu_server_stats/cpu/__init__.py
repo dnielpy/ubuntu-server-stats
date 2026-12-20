@@ -1,16 +1,14 @@
-from ubuntu_server_stats.cpu.calculations import calculate_usage
-from ubuntu_server_stats.cpu.models import CpuTimes, CpuTimesSnapshot, CpuUsage
-from ubuntu_server_stats.cpu.psutil_source import PsutilCpuTimesSource
-from ubuntu_server_stats.cpu.sampler import CpuUsageSampler, get_cpu_usage
-from ubuntu_server_stats.cpu.source import CpuTimesSource
+from ubuntu_server_stats.cpu.info import CpuFrequency, CpuInfo, get_cpu_info
+from ubuntu_server_stats.cpu.stats import CpuStats, get_cpu_stats
+from ubuntu_server_stats.cpu.usage import CpuUsage, CpuUsageSampler, get_cpu_usage
 
 __all__ = [
-    "CpuTimes",
-    "CpuTimesSnapshot",
-    "CpuTimesSource",
+    "CpuFrequency",
+    "CpuInfo",
+    "CpuStats",
     "CpuUsage",
     "CpuUsageSampler",
-    "PsutilCpuTimesSource",
-    "calculate_usage",
+    "get_cpu_info",
+    "get_cpu_stats",
     "get_cpu_usage",
 ]

@@ -2,7 +2,7 @@ from collections.abc import Mapping
 
 import psutil
 
-from ubuntu_server_stats.cpu.models import CpuTimes, CpuTimesSnapshot
+from ubuntu_server_stats.cpu.usage.models import CpuTimes, CpuTimesSnapshot
 
 IDLE_FIELDS = ("idle", "iowait")
 GUEST_FIELDS = ("guest", "guest_nice")

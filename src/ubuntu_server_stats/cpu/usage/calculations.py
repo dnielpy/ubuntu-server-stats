@@ -1,4 +1,4 @@
-from ubuntu_server_stats.cpu.models import CpuTimes, CpuTimesSnapshot, CpuUsage
+from ubuntu_server_stats.cpu.usage.models import CpuTimes, CpuTimesSnapshot, CpuUsage
 
 
 def calculate_usage(previous: CpuTimesSnapshot, current: CpuTimesSnapshot) -> CpuUsage:

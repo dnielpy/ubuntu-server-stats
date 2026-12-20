@@ -1,6 +1,6 @@
 import pytest
 
-from ubuntu_server_stats.cpu import CpuTimes, CpuTimesSnapshot, CpuUsageSampler
+from ubuntu_server_stats.cpu.usage import CpuTimes, CpuTimesSnapshot, CpuUsageSampler
 
 
 class FakeCpuTimesSource:
