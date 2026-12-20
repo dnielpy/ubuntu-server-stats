@@ -8,7 +8,10 @@ INDENT = "  "
 LIST_BULLET = "- "
 UNAVAILABLE = "n/a"
 UNIT_SUFFIXES = {"_percent": "%", "_mhz": " MHz", "_celsius": " °C"}
-ACRONYMS = {"cpu": "CPU", "pid": "PID"}
+BYTES_SUFFIX = "_bytes"
+BYTE_UNITS = ("B", "KiB", "MiB", "GiB", "TiB", "PiB")
+BYTES_PER_UNIT = 1024
+ACRONYMS = {"cpu": "CPU", "pid": "PID", "ram": "RAM", "rss": "RSS"}
 
 
 def render_report(stats: ServerStats) -> str:
@@ -48,7 +51,7 @@ def _label(field_name: str) -> str:
 
 
 def _strip_unit_suffix(field_name: str) -> str:
-    for suffix in UNIT_SUFFIXES:
+    for suffix in (*UNIT_SUFFIXES, BYTES_SUFFIX):
         if field_name.endswith(suffix):
             return field_name.removesuffix(suffix)
     return field_name
@@ -65,6 +68,8 @@ def _format_value(field_name: str, value: Any) -> str:
 def _format_scalar(field_name: str, value: Any) -> str:
     if value is None:
         return UNAVAILABLE
+    if field_name.endswith(BYTES_SUFFIX):
+        return _format_bytes(value)
     number = f"{value:.1f}" if isinstance(value, float) else str(value)
     return number + _unit_for(field_name)
 
@@ -74,3 +79,12 @@ def _unit_for(field_name: str) -> str:
         if field_name.endswith(suffix):
             return unit
     return ""
+
+
+def _format_bytes(value: float) -> str:
+    size = float(value)
+    unit_index = 0
+    while size >= BYTES_PER_UNIT and unit_index < len(BYTE_UNITS) - 1:
+        size /= BYTES_PER_UNIT
+        unit_index += 1
+    return f"{size:.1f} {BYTE_UNITS[unit_index]}"
