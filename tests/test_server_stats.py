@@ -8,3 +8,4 @@ def test_collects_stats_from_real_machine() -> None:
     assert 0 <= stats.cpu.usage.total_percent <= 100
     assert stats.memory.ram.total_bytes > 0
     assert stats.disk.partitions
+    assert stats.network.interfaces

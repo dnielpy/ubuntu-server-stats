@@ -10,6 +10,7 @@ from ubuntu_server_stats.memory import (
     RamUsage,
     SwapUsage,
 )
+from ubuntu_server_stats.network import InterfaceIoRate, InterfaceStatus, NetworkStats
 
 GIB = 1024**3
 MIB = 1024**2
@@ -86,6 +87,17 @@ STATS = ServerStats(
                 username="postgres",
                 read_bytes_per_second=0.0,
                 write_bytes_per_second=MIB,
+            ),
+        ),
+    ),
+    network=NetworkStats(
+        interfaces=(
+            InterfaceStatus(name="eth0", up=True, speed_mbps=1000, duplex="full", mtu=1500),
+            InterfaceStatus(name="wlo1", up=False, speed_mbps=None, duplex=None, mtu=1500),
+        ),
+        io=(
+            InterfaceIoRate(
+                name="eth0", received_bytes_per_second=3 * MIB, sent_bytes_per_second=256.0
             ),
         ),
     ),
@@ -168,11 +180,27 @@ def test_renders_nested_sections_lists_units_and_unavailable_values() -> None:
             "      Username: postgres",
             "      Read: 0.0 B/s",
             "      Write: 1.0 MiB/s",
+            "Network",
+            "  Interfaces",
+            "    - Name: eth0",
+            "      Up: yes",
+            "      Speed: 1000 Mbps",
+            "      Duplex: full",
+            "      MTU: 1500",
+            "    - Name: wlo1",
+            "      Up: no",
+            "      Speed: n/a",
+            "      Duplex: n/a",
+            "      MTU: 1500",
+            "  I/O",
+            "    - Name: eth0",
+            "      Received: 3.0 MiB/s",
+            "      Sent: 256.0 B/s",
         ]
     )
 
 
 def test_renders_empty_list_as_unavailable() -> None:
-    stats = replace(STATS, disk=replace(STATS.disk, top_processes=()))
+    stats = replace(STATS, network=replace(STATS.network, io=()))
 
-    assert render_report(stats).endswith("  Top processes: n/a")
+    assert render_report(stats).endswith("  I/O: n/a")
