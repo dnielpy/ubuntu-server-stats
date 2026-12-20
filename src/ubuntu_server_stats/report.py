@@ -8,7 +8,7 @@ INDENT = "  "
 LIST_BULLET = "- "
 UNAVAILABLE = "n/a"
 UNIT_SUFFIXES = {"_percent": "%", "_mhz": " MHz", "_celsius": " °C"}
-ACRONYMS = {"cpu": "CPU"}
+ACRONYMS = {"cpu": "CPU", "pid": "PID"}
 
 
 def render_report(stats: ServerStats) -> str:

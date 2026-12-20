@@ -1,7 +1,7 @@
 from dataclasses import replace
 
 from ubuntu_server_stats import CpuInfo, CpuStats, CpuUsage, ServerStats, render_report
-from ubuntu_server_stats.cpu import CpuFrequency, CpuTemperature
+from ubuntu_server_stats.cpu import CpuFrequency, CpuTemperature, ProcessCpuUsage
 
 STATS = ServerStats(
     cpu=CpuStats(
@@ -17,6 +17,7 @@ STATS = ServerStats(
             CpuTemperature("Package id 0", 48.0, 80.0, 100.0),
             CpuTemperature("Core 0", 45.0, None, None),
         ),
+        top_processes=(ProcessCpuUsage(pid=812, name="python3", username=None, cpu_percent=12.34),),
     )
 )
 
@@ -46,11 +47,16 @@ def test_renders_nested_sections_lists_units_and_unavailable_values() -> None:
             "      Current: 45.0 °C",
             "      High: n/a",
             "      Critical: n/a",
+            "  Top processes",
+            "    - PID: 812",
+            "      Name: python3",
+            "      Username: n/a",
+            "      CPU: 12.3%",
         ]
     )
 
 
 def test_renders_empty_list_as_unavailable() -> None:
-    stats = replace(STATS, cpu=replace(STATS.cpu, temperatures=()))
+    stats = replace(STATS, cpu=replace(STATS.cpu, top_processes=()))
 
-    assert render_report(stats).endswith("  Temperatures: n/a")
+    assert render_report(stats).endswith("  Top processes: n/a")
