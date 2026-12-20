@@ -19,3 +19,12 @@ def test_skips_virtual_disks_even_when_listed_as_whole_disks() -> None:
 def test_keeps_any_non_virtual_disk_when_whole_disks_are_unknown() -> None:
     assert is_physical_disk("disk0", None)
     assert not is_physical_disk("zram0", None)
+
+
+def test_skips_emmc_hardware_partitions_but_keeps_the_emmc_disk() -> None:
+    emmc_disks = frozenset({"mmcblk0", "mmcblk0boot0", "mmcblk0boot1", "mmcblk0rpmb"})
+
+    assert is_physical_disk("mmcblk0", emmc_disks)
+    assert not is_physical_disk("mmcblk0boot0", emmc_disks)
+    assert not is_physical_disk("mmcblk0boot1", emmc_disks)
+    assert not is_physical_disk("mmcblk0rpmb", emmc_disks)

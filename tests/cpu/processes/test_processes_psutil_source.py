@@ -3,10 +3,11 @@ import os
 from ubuntu_server_stats.cpu.processes import PsutilProcessesSource, get_top_cpu_processes
 
 
-def test_snapshot_includes_current_process() -> None:
+def test_snapshot_excludes_the_measuring_process_itself() -> None:
     snapshot = PsutilProcessesSource().read()
 
-    assert any(process.pid == os.getpid() for process in snapshot.processes)
+    assert snapshot.processes
+    assert all(process.pid != os.getpid() for process in snapshot.processes)
 
 
 def test_get_top_cpu_processes_returns_at_most_limit_sorted_by_usage() -> None:

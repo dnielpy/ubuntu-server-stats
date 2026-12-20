@@ -1,3 +1,4 @@
+import os
 import time
 from collections.abc import Callable, Mapping
 from typing import Any
@@ -15,10 +16,11 @@ class PsutilProcessesSource:
 
     def read(self) -> ProcessesSnapshot:
         taken_at_seconds = self._clock()
+        own_pid = os.getpid()
         processes = tuple(
             _to_process_cpu_time(process.info)
             for process in psutil.process_iter(PROCESS_ATTRIBUTES)
-            if process.info["cpu_times"] is not None
+            if process.info["cpu_times"] is not None and process.info["pid"] != own_pid
         )
         return ProcessesSnapshot(processes=processes, taken_at_seconds=taken_at_seconds)
 
